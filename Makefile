@@ -7,9 +7,9 @@ TARGET = $(BUILD)/sim-sensor
 
 all: $(TARGET)
 
-$(TARGET): src/main.c
+$(TARGET): src/main.c src/resmgr.c $(wildcard headers/*.h)
 	mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 HOST_CC = gcc
 HOST_CFLAGS = -std=c11 -Wall -Wextra -g -Iheaders -fsanitize=address,undefined
