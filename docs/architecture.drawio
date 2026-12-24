@@ -1,72 +1,67 @@
-<mxfile host="app.diagrams.net">
-  <diagram id="architecture" name="Architecture">
-    <mxGraphModel dx="1100" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
-      <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-
-        <mxCell id="clients" value="&lt;b&gt;Clients&lt;/b&gt;&lt;br&gt;cat, echo, custom programs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="320" y="40" width="240" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="device" value="&lt;b&gt;/dev/simsensor&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="320" y="160" width="240" height="50" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="driver" value="sim-sensor (one process, one thread)" style="swimlane;align=left;spacingLeft=10;startSize=30;html=1;rounded=0;collapsible=0;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="80" y="270" width="720" height="400" as="geometry"/>
-        </mxCell>
-        <mxCell id="timer" value="&lt;b&gt;Timer&lt;/b&gt;&lt;br&gt;sampling period" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" vertex="1" parent="driver">
-          <mxGeometry x="40" y="70" width="140" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="loop" value="&lt;b&gt;main.c&lt;/b&gt;&lt;br&gt;dispatch loop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" vertex="1" parent="driver">
-          <mxGeometry x="260" y="70" width="200" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="sensor" value="&lt;b&gt;sensor.c&lt;/b&gt;&lt;br&gt;generates a sample" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" vertex="1" parent="driver">
-          <mxGeometry x="100" y="200" width="180" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="resmgr" value="&lt;b&gt;resmgr.c&lt;/b&gt;&lt;br&gt;open, read, write&lt;br&gt;(write sets the period)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" vertex="1" parent="driver">
-          <mxGeometry x="440" y="200" width="180" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="ringbuf" value="&lt;b&gt;ringbuf.c&lt;/b&gt;&lt;br&gt;last N samples" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" vertex="1" parent="driver">
-          <mxGeometry x="270" y="310" width="180" height="60" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="supervisor" value="&lt;b&gt;supervisor&lt;/b&gt;&lt;br&gt;separate process" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="340" y="740" width="200" height="60" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="e1" value="open, read, write" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="clients" target="device">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e2" value="QNX messages" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="device" target="loop">
-          <mxGeometry x="-0.55" relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e3" value="pulse" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="driver" source="timer" target="loop">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e4" value="on pulse" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="driver" source="loop" target="sensor">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e5" value="on message" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="driver" source="loop" target="resmgr">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e6" value="store sample" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="driver" source="sensor" target="ringbuf">
-          <mxGeometry x="-0.5" relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e7" value="read samples" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="driver" source="ringbuf" target="resmgr">
-          <mxGeometry x="0.5" relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e8" value="starts it, restarts it if it dies" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="supervisor" target="driver">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="legend1" value="Uses QNX APIs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="850" y="270" width="190" height="40" as="geometry"/>
-        </mxCell>
-        <mxCell id="legend2" value="Pure C, tested on the host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="850" y="320" width="190" height="40" as="geometry"/>
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+<mxfile host="65bd71144e">
+    <diagram id="architecture" name="Architecture">
+        <mxGraphModel dx="1068" dy="846" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="clients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" value="&lt;b&gt;Clients&lt;/b&gt;&lt;br&gt;cat, echo, custom programs" vertex="1">
+                    <mxGeometry height="60" width="240" x="320" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="device" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;" value="&lt;b&gt;/dev/simsensor&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="50" width="240" x="320" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="driver" parent="1" style="swimlane;align=left;spacingLeft=10;startSize=30;html=1;rounded=0;collapsible=0;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" value="sim-sensor (one process, one thread)" vertex="1">
+                    <mxGeometry height="400" width="720" x="80" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="timer" parent="driver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="&lt;b&gt;Timer&lt;/b&gt;&lt;br&gt;sampling period" vertex="1">
+                    <mxGeometry height="60" width="140" x="40" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="loop" parent="driver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="&lt;b&gt;main.c&lt;/b&gt;&lt;br&gt;dispatch loop" vertex="1">
+                    <mxGeometry height="60" width="200" x="260" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="sensor" parent="driver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="&lt;b&gt;sensor.c&lt;/b&gt;&lt;br&gt;generates a sample" vertex="1">
+                    <mxGeometry height="60" width="180" x="100" y="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="resmgr" parent="driver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="&lt;b&gt;resmgr.c&lt;/b&gt;&lt;br&gt;open, read, write&lt;br&gt;(write sets the period)" vertex="1">
+                    <mxGeometry height="60" width="180" x="440" y="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="ringbuf" parent="driver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="&lt;b&gt;ringbuf.c&lt;/b&gt;&lt;br&gt;last N samples" vertex="1">
+                    <mxGeometry height="60" width="180" x="270" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="driver" source="timer" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="loop" value="pulse">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="driver" source="loop" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" target="sensor" value="on pulse">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="driver" source="loop" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" target="resmgr" value="on message">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="driver" source="sensor" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" target="ringbuf" value="store sample">
+                    <mxGeometry relative="1" x="-0.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="driver" source="ringbuf" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" target="resmgr" value="read samples">
+                    <mxGeometry relative="1" x="0.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="supervisor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#333333;" value="&lt;b&gt;supervisor&lt;/b&gt;&lt;br&gt;separate process" vertex="1">
+                    <mxGeometry height="60" width="200" x="340" y="740" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="clients" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="device" value="open, read, write">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="device" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="loop" value="QNX messages">
+                    <mxGeometry relative="1" x="-0.55" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="supervisor" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="driver" value="starts it, restarts it if it dies">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="Uses QNX APIs" vertex="1">
+                    <mxGeometry height="40" width="190" x="850" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="Pure C, tested on the host" vertex="1">
+                    <mxGeometry height="40" width="190" x="850" y="320" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
 </mxfile>
