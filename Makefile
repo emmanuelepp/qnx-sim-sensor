@@ -1,5 +1,5 @@
 CC = qcc
-CFLAGS = -Vgcc_ntox86_64 -Wall -Wextra -g
+CFLAGS = -Vgcc_ntox86_64 -Iheaders -Wall -Wextra -g
 BUILD = build
 TARGET = $(BUILD)/sim-sensor
 
@@ -12,7 +12,7 @@ $(TARGET): src/main.c
 	$(CC) $(CFLAGS) -o $@ $^
 
 HOST_CC = gcc
-HOST_CFLAGS = -std=c11 -Wall -Wextra -g -Isrc -fsanitize=address,undefined
+HOST_CFLAGS = -std=c11 -Wall -Wextra -g -Iheaders -fsanitize=address,undefined
 TEST = $(BUILD)/test_ringbuf
 
 TESTS = $(BUILD)/test_ringbuf $(BUILD)/test_sensor
@@ -21,7 +21,7 @@ test: $(TESTS)
 	./$(BUILD)/test_ringbuf
 	./$(BUILD)/test_sensor
 
-$(BUILD)/test_%: tests/test_%.c src/%.c $(wildcard src/*.h)
+$(BUILD)/test_%: tests/test_%.c src/%.c $(wildcard headers/*.h)
 	mkdir -p $(BUILD)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ $(filter %.c,$^)
 
