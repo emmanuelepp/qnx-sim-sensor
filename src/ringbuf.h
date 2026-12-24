@@ -4,13 +4,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "sample.h"
 
 #define RINGBUF_CAPACITY 64
-
-typedef struct{
-    uint64_t seq;
-    int32_t temp_mc;
-} sample_t;
 
 typedef struct {
     sample_t items[RINGBUF_CAPACITY];

@@ -15,10 +15,13 @@ HOST_CC = gcc
 HOST_CFLAGS = -std=c11 -Wall -Wextra -g -Isrc -fsanitize=address,undefined
 TEST = $(BUILD)/test_ringbuf
 
-test: $(TEST)
-	./$(TEST)
+TESTS = $(BUILD)/test_ringbuf $(BUILD)/test_sensor
 
-$(TEST): tests/test_ringbuf.c src/ringbuf.c src/ringbuf.h
+test: $(TESTS)
+	./$(BUILD)/test_ringbuf
+	./$(BUILD)/test_sensor
+
+$(BUILD)/test_%: tests/test_%.c src/%.c $(wildcard src/*.h)
 	mkdir -p $(BUILD)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ $(filter %.c,$^)
 
